@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aria's Milk Garden</title>
+<meta name="claude:search" content="A colorful, child-like baby journal page showing bottle feeds and growth measurements. Visitors browse each day's feeds on a day-to-night timeline, watch a day replay, and see weekly flowers and percentile growth charts.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* story: sky hero → today's bottle → days → garden → totals → growing */
+:root{--ink:#35306b;--paper:#fff6ea;--card:#fff;--sky:#bfe6ff;--berry:#e8548c;--sun:#ffc94d;--leaf:#3fb58a;--grape:#8a75d9;--soft:#6e6a96;--disp:'Baloo 2','Comic Sans MS',cursive;--body:Nunito,system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--disp);line-height:1.1;margin:0;text-wrap:balance}h2{font-size:30px}
+main,.wrap{max-width:940px;margin:0 auto;padding:0 16px}
+section{background:var(--card);border-radius:28px;padding:22px;margin:22px 0;box-shadow:0 6px 0 #f3dfc6}
+.sub{color:var(--soft);margin:4px 0 14px}
+button,select{font:700 15px var(--body);color:var(--ink);background:#f1edff;border:0;border-radius:99px;padding:9px 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--grape);color:#fff}:focus-visible{outline:3px solid var(--berry)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}svg{display:block;width:100%;overflow:visible;font:700 11px var(--body);fill:var(--soft)}
+#tip{position:fixed;z-index:9;background:var(--ink);color:#fff;border-radius:12px;padding:6px 11px;font-size:13px;font-weight:700;pointer-events:none;display:none;white-space:pre}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(#9fd6ff,#d9f1ff);padding:30px 0 0;text-align:center;overflow:hidden}
+header h1{font-size:clamp(40px,9vw,76px);font-weight:800}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.stat{background:#fff;border-radius:22px;padding:10px 18px;min-width:130px}.stat b{font:800 28px var(--disp);display:block}
+.meas{background:#ffffff99;border-radius:26px;padding:14px 10px 2px;margin-bottom:8px}.meas h2{font-size:20px}.meas .stats{margin:10px 0}.meas .stat{min-width:0;flex:1 1 92px;max-width:190px;padding:10px 6px}.stat small{display:block;font-weight:900;color:var(--soft)}#lang[aria-checked=true]{background:var(--grape);color:#fff}
+.cloud{animation:drift 9s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(24px)}}
+</style>
+<header><div class="wrap">
+<svg viewBox="0 0 300 100" style="max-width:380px;margin:0 auto" aria-hidden="true"><g class="cloud" fill="#fff"><circle cx="40" cy="52" r="16"/><circle cx="60" cy="44" r="22"/><circle cx="82" cy="54" r="15"/><circle cx="240" cy="32" r="12"/><circle cx="256" cy="28" r="16"/><circle cx="272" cy="34" r="11"/></g>
+<circle cx="150" cy="52" r="40" fill="#ffd45e"/><g stroke="#35306b" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M133 48q6-7 12 0M156 48q6-7 12 0M138 64q12 12 25 0"/></g><circle cx="128" cy="61" r="6" fill="#ff9bb5"/><circle cx="173" cy="61" r="6" fill="#ff9bb5"/></svg>
+<div class="row" style="justify-content:flex-end"><button id="lang" role="switch" aria-checked="false">🇮🇹 Italiano</button></div>
+<h1>Aria's Milk Garden</h1>
+<p id="age" style="font-weight:900;margin:6px 0"></p>
+<div class="row" style="justify-content:center;margin:10px 0"><button id="refresh"></button><span id="status" role="status" style="font-weight:700;font-size:14px"></span></div><nav class="tabs" role="tablist"><button role="tab" id="t-milk" aria-controls="p-milk"></button><button role="tab" id="t-growth" aria-controls="p-growth"></button></nav></div>
+<svg viewBox="0 0 1200 50" preserveAspectRatio="none" style="height:44px" aria-hidden="true"><path d="M0 30Q200 0 420 28T820 26T1200 22V50H0Z" fill="#fff6ea"/></svg>
+</header>
+<main>
+<style>.tabs{display:flex;gap:10px;justify-content:center;margin:16px 0 4px}.tabs button{background:#fff;font-size:15px;padding:11px 16px;white-space:nowrap}.tabs button[aria-selected=true]{background:var(--grape);color:#fff}main .stats{margin:22px 0}main .meas{background:#d9f1ff;margin:22px 0}</style>
+<div id="p-milk" role="tabpanel" aria-labelledby="t-milk"><div class="stats" id="stats"></div>
+<style>.last{display:flex;gap:24px;flex-wrap:wrap;align-items:center}.last>svg{width:150px;flex:none;margin:0 auto}.last>div{flex:1;min-width:230px}
+.chip{background:#eaf6ff;border-radius:14px;padding:6px 11px;font-weight:700;font-size:14px}</style>
+<section><h2>Fill the bottle</h2><p class="sub" id="bsub"></p><div class="last"><svg id="bottle" viewBox="0 0 120 220" role="img"></svg><div><h3 id="btot" style="font-size:44px"></h3><p class="sub" id="bcmp"></p><div class="row" id="chips"></div></div></div></section>
+<style>.sr{display:flex;align-items:center;gap:8px;margin:3px 0;min-width:700px}.sr>span{width:52px;font-weight:900;font-size:13px;flex:none}.sr>em{width:64px;font:800 16px var(--disp);text-align:right;flex:none}
+.sk{position:relative;flex:1;height:40px;border-radius:99px;background:linear-gradient(90deg,#3f3a7a,#5a4f98 18%,#ffc7a6 27%,#bfe6ff 38%,#bfe6ff 68%,#ffb98a 77%,#5a4f98 86%,#3f3a7a)}
+.b{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:2.5px solid var(--berry);font:900 10px var(--body);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.b.pop{animation:pop .5s}@keyframes pop{0%{transform:translate(-50%,-50%) scale(0)}70%{transform:translate(-50%,-50%) scale(1.35)}}
+table{border-collapse:separate;border-spacing:3px;font-size:13px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:4px 7px;border-radius:9px}td small{display:block;font-size:11px;color:var(--soft)}tbody th{background:var(--paper);position:sticky;left:0}</style>
+<section><h2>A day in Aria's tummy</h2><p class="sub">Each line is one day, from midnight to midnight. Bigger bubbles mean bigger bottles (ml). Tap one for its time.</p>
+<div class="row" style="margin-bottom:12px"><button id="vSky" aria-pressed="true">Sky view</button><button id="vTab" aria-pressed="false">Meal table</button><button id="more" aria-pressed="false">Show every day</button></div>
+<div class="row" style="margin-bottom:12px"><label for="pick">Replay</label><select id="pick"></select><button id="play">▶ Play this day</button><b id="meter" aria-live="polite"></b></div>
+<div class="scroll"><div class="sr" id="replay" hidden><span></span><div class="sk" id="rsk"></div><em></em></div></div>
+<div class="scroll" id="days"></div></section>
+<section><h2>The weekly milk garden</h2><p class="sub">One flower for each week of life. The taller the flower, the more milk on an average day.</p><div class="scroll"><svg id="garden" style="min-width:640px" viewBox="0 0 900 260"></svg></div></section>
+<section><h2>Milk each day</h2><p class="sub">Bars are calendar days. The purple line is the 7-day average. Sep 2 starts in the afternoon, so it is a part day.</p><svg id="daily"></svg></section>
+<section><h2>Milk in the last 24 hours</h2><p class="sub">After every bottle, the total for the 24 hours up to that moment.</p><svg id="roll"></svg></section>
+</div>
+<div id="p-growth" role="tabpanel" aria-labelledby="t-growth" hidden><div class="meas"><h2 id="mh"></h2><div class="stats" id="mstats"></div></div>
+<section><h2>Look how she grows</h2><p class="sub">Aria is the pink path. The shaded ribbon runs from the 10th to the 90th percentile and the dashed line is the middle (50th). A percentile compares her with other babies her age; it is not a score.</p><div id="grow"></div></section>
+</div>
+<p class="sub" id="foot" style="text-align:center;padding-bottom:30px"></p>
+</main><div id="tip"></div>
+<script>
+let D=null;
+let it=false;try{it=localStorage.getItem('aria-lang')=='it'}catch(e){}
+const T=(en,i)=>it?i:en,loc=()=>T('en-US','it-IT'),nf=(v,d)=>v.toLocaleString(loc(),{maximumFractionDigits:d??2,useGrouping:false});
+const $=i=>document.getElementById(i),MS=864e5,birth=Date.UTC(2026,7,31);
+const utc=s=>{const[a,b,c]=s.split('-');return Date.UTC(a,b-1,c)};
+const fd=s=>new Date(utc(s)).toLocaleDateString(loc(),{month:'short',day:'numeric',timeZone:'UTC'});
+const ft=m=>it?`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`:`${(Math.floor(m/60)%12)||12}:${String(m%60).padStart(2,'0')} ${m<720?'AM':'PM'}`;
+const sum=a=>a.reduce((s,f)=>s+f[1],0);
+let keys,totals,all,L,W,win,peak;
+const now=new Date(),age=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-birth)/MS);
+function compute(){keys=Object.keys(D.days).sort();totals=keys.map(k=>sum(D.days[k]));
+all=keys.flatMap(k=>D.days[k].map(f=>({k,m:f[0],ml:f[1],t:utc(k)+f[0]*6e4})));
+all.forEach(f=>f.r=all.filter(g=>g.t>f.t-MS&&g.t<=f.t).reduce((s,g)=>s+g.ml,0));
+L=all.at(-1);W=D.measure.at(-1);win=all.filter(f=>f.t>L.t-MS);peak=Math.max(...all.map(f=>f.r));}
+function head(){$('age').textContent=T(`${age} days old today · ${Math.floor(age/7)} weeks and ${age%7} day${age%7==1?'':'s'}`,`Oggi ha ${age} giorni · ${Math.floor(age/7)} settimane e ${age%7} giorn${age%7==1?'o':'i'}`);
+$('stats').innerHTML=[[all.length,T('bottles logged','biberon registrati')],[nf(sum(all.map(f=>[0,f.ml]))/1000,1)+' L',T('of milk since Sep 2','di latte dal 2 settembre')]].map(a=>`<div class="stat"><b>${a[0]}</b>${a[1]}</div>`).join('');
+$('mh').textContent=T('Her latest measurements','Le sue ultime misure');
+$('mstats').innerHTML=[[1,'kg',T('Weight','Peso'),v=>nf(v*2.20462,1)+' lb'],[2,'cm',T('Length','Lunghezza'),v=>nf(v/2.54,1)+' in'],[3,'cm',T('Head size','Circonferenza testa'),v=>nf(v/2.54,1)+' in']].map(([i,u,n,c])=>{const m=D.measure.filter(x=>x[i]!=null).at(-1);return `<div class="stat">${n}<b>${nf(m[i])} ${u}</b>${it?'':c(m[i])}<small>${T('Last measured','Ultima misura:')} ${fd(m[0])}</small></div>`}).join('')}
+document.addEventListener('pointerover',tip);document.addEventListener('click',tip);addEventListener('scroll',()=>$('tip').style.display='none',true);
+function tip(e){const t=e.target.closest('[data-t]'),el=$('tip');if(!t){el.style.display='none';return}el.textContent=t.dataset.t;el.style.display='block';el.style.left=Math.max(6,Math.min(e.clientX-40,innerWidth-el.offsetWidth-6))+'px';el.style.top=(e.clientY-44)+'px'}
+/* bottle */
+function bottle(){$('bsub').textContent=T(`The 24 hours up to her last logged bottle, ${fd(L.k)} at ${ft(L.m)}.`,`Le 24 ore fino all'ultimo biberon registrato, ${fd(L.k)} alle ${ft(L.m)}.`);
+$('btot').textContent=it?`${L.r} ml`:`${L.r} ml (${(L.r/29.5735).toFixed(1)} oz)`;
+$('bcmp').textContent=T(`${win.length} bottles. Her biggest 24 hours so far was ${peak} ml.`,`${win.length} biberon. Il suo record in 24 ore finora è ${peak} ml.`);
+$('chips').innerHTML=win.map(f=>`<span class="chip">${ft(f.m)} · ${f.ml} ml</span>`).join('');
+const h=150*L.r/peak;
+$('bottle').setAttribute('aria-label',T(`Bottle filled to ${L.r} of ${peak} ml`,`Biberon riempito a ${L.r} su ${peak} ml`));
+$('bottle').innerHTML=`<path d="M45 34Q42 4 60 4T75 34Z" fill="#ffc98f"/><rect x="28" y="32" width="64" height="20" rx="8" fill="#8a75d9"/><clipPath id="c"><rect x="18" y="52" width="84" height="162" rx="30"/></clipPath><rect x="18" y="52" width="84" height="162" rx="30" fill="#eaf6ff"/><g clip-path="url(#c)"><path d="M18 ${214-h}q21-10 42 0t42 0V214H18Z" fill="#ffe9b8"/></g><rect x="18" y="52" width="84" height="162" rx="30" fill="none" stroke="#35306b" stroke-width="4"/><path d="M26 90h16M26 120h16M26 150h16M26 180h16" stroke="#35306b" stroke-width="3"/>`;
+}
+/* days */
+const bub=f=>{const s=14+Math.sqrt(f[1])*1.5;return `<i class="b" style="left:${2+f[0]/1440*96}%;width:${s}px;height:${s}px;font-style:normal" data-t="${ft(f[0])} · ${f[1]} ml">${f[1]}</i>`};
+let view='sky',every=false;
+function days(){const ks=[...keys].reverse().slice(0,every?999:14);
+if(view=='sky')$('days').innerHTML=`<div class="sr"><span></span><div style="flex:1;display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>🌙 ${ft(0)}</span><span>${ft(360)}</span><span>☀️ ${T('Noon','12:00')}</span><span>${ft(1080)}</span><span>${ft(0)} 🌙</span></div><em>ml</em></div>`+ks.map(k=>`<div class="sr"><span>${fd(k)}</span><div class="sk">${D.days[k].map(bub).join('')}</div><em>${sum(D.days[k])}</em></div>`).join('');
+else{const n=Math.max(...keys.map(k=>D.days[k].length));$('days').innerHTML=`<table><thead><tr><th>${T('Date','Data')}</th>${[...Array(n)].map((_,i)=>`<th>${T('Feed','Pasto')} ${i+1}</th>`).join('')}<th>${T('Total ml','Totale ml')}</th></tr></thead><tbody>${ks.map(k=>`<tr><th>${fd(k)}</th>${[...Array(n)].map((_,i)=>{const f=D.days[k][i];return f?`<td style="background:rgba(232,84,140,${.05+f[1]/600})"><small>${ft(f[0])}</small><b>${f[1]}</b></td>`:'<td></td>'}).join('')}<td><b>${sum(D.days[k])}</b></td></tr>`).join('')}</tbody></table>`}}
+for(const[id,v]of[['vSky','sky'],['vTab','tab']])$(id).onclick=()=>{view=v;$('vSky').setAttribute('aria-pressed',v=='sky');$('vTab').setAttribute('aria-pressed',v=='tab');days()};
+$('more').onclick=e=>{every=!every;e.target.setAttribute('aria-pressed',every);days()};
+const picks=()=>{const v=$('pick').value;$('pick').innerHTML=[...keys].reverse().map(k=>`<option value="${k}">${fd(k)}</option>`).join('');if(v)$('pick').value=v};
+let timers=[];const stop=()=>{timers.forEach(clearTimeout);timers=[];$('replay').hidden=true;$('meter').textContent=''};
+$('pick').onchange=stop;
+$('play').onclick=()=>{stop();const k=$('pick').value;let t=0;$('replay').hidden=false;$('rsk').innerHTML='';D.days[k].forEach((f,i)=>timers.push(setTimeout(()=>{$('rsk').insertAdjacentHTML('beforeend',bub(f));$('rsk').lastChild.classList.add('pop');t+=f[1];$('meter').textContent=`${ft(f[0])}: ${t} ml ${T('so far','finora')}`},i*700)))};
+/* garden */
+function garden(){const wk={};keys.forEach((k,i)=>{const w=Math.floor((utc(k)-birth)/MS/7)+1;(wk[w]=wk[w]||[]).push(totals[i])});
+{const e=Object.entries(wk),gw=Math.max(900,e.length*40+20),step=(gw-20)/e.length,mx=Math.max(...e.map(([,a])=>sum(a.map(v=>[0,v]))/a.length)),col=['#e8548c','#8a75d9','#ff9f43','#3a9ad9'];
+$('garden').setAttribute('viewBox',`0 0 ${gw} 260`);$('garden').style.minWidth=gw*.71+'px';$('garden').innerHTML='<rect x="0" y="222" width="'+gw+'" height="16" rx="8" fill="#bfe8a8"/>'+e.map(([w,a],i)=>{const v=Math.round(a.reduce((s,x)=>s+x,0)/a.length),x=10+step*(i+.5),y=222-v/mx*185,c=col[i%4];return `<g data-t="${T('Week','Settimana')} ${w}: ${T('about','circa')} ${v} ml ${T('a day','al giorno')}"><path d="M${x} 224V${y}" stroke="#3fb58a" stroke-width="4"/><ellipse cx="${x+7}" cy="${(y+224)/2}" rx="8" ry="4" fill="#3fb58a"/>${[0,60,120,180,240,300].map(d=>`<circle cx="${x+10*Math.cos(d*Math.PI/180)}" cy="${y+10*Math.sin(d*Math.PI/180)}" r="8" fill="${c}"/>`).join('')}<circle cx="${x}" cy="${y}" r="8" fill="#ffd45e"/><text x="${x}" y="${y-24}" text-anchor="middle">${v}</text><text x="${x}" y="254" text-anchor="middle">${T('wk','sett.')} ${w}</text></g>`}).join('')}
+}
+/* charts */
+function frame(el,H,x0,x1,y0,y1,xt,yt){const w=Math.max(280,el.parentNode.clientWidth-(el.parentNode.tagName=='SECTION'?44:0)),X=v=>38+(v-x0)/(x1-x0)*(w-48),Y=v=>H-24-(v-y0)/(y1-y0)*(H-36);el.setAttribute('viewBox',`0 0 ${w} ${H}`);
+return{w,X,Y,g:yt.map(v=>`<path d="M38 ${Y(v)}H${w-10}" stroke="#eee7f7"/><text x="32" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+xt.map(([v,l])=>`<text x="${X(v)}" y="${H-5}" text-anchor="middle">${l}</text>`).join('')}}
+const line=(p,X,Y)=>'M'+p.map(([a,b])=>`${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join('L');
+function charts(){const x0=utc(keys[0]),x1=utc(keys.at(-1))+MS,mt=[...new Set(keys.map(k=>k.slice(0,7)))].slice(1).map(m=>[utc(m+'-01'),fd(m+'-01')]).filter((_,i,a)=>i%Math.ceil(a.length/6)==0),ymax=Math.ceil((Math.max(...all.map(a=>a.r),...totals)+50)/300)*300,yt=[...Array(ymax/300+1)].map((_,i)=>i*300);
+let f=frame($('daily'),250,x0,x1,0,ymax+50,mt,yt),bw=(f.w-48)/keys.length;
+const avg=totals.map((_,i)=>{const a=totals.slice(Math.max(1,i-6),i+1);return[utc(keys[i])+MS/2,a.reduce((s,v)=>s+v,0)/a.length]}).slice(1);
+$('daily').innerHTML=f.g+keys.map((k,i)=>`<rect x="${f.X(utc(k))}" y="${f.Y(totals[i])}" width="${Math.max(1,bw-1)}" height="${f.Y(0)-f.Y(totals[i])}" rx="2" fill="#ffb3cb" data-t="${fd(k)}: ${totals[i]} ml"/>`).join('')+`<path d="${line(avg,f.X,f.Y)}" fill="none" stroke="#8a75d9" stroke-width="3" pointer-events="none"/>`;
+f=frame($('roll'),250,x0,x1,0,ymax+50,mt,yt);const p=all.filter(a=>a.t>=all[0].t+MS);
+$('roll').innerHTML=f.g+`<path d="${line(p.map(a=>[a.t,a.r]),f.X,f.Y)}" fill="none" stroke="#3a9ad9" stroke-width="1.8"/>`+p.map(a=>`<circle cx="${f.X(a.t)}" cy="${f.Y(a.r)}" r="4" fill="transparent" data-t="${fd(a.k)} ${ft(a.m)}: ${a.r} ml"/>`).join('');
+$('grow').innerHTML='';[[T('Weight (kg)','Peso (kg)'),1,1,2,9,[2,4,6,8],'kg'],[T('Length (cm)','Lunghezza (cm)'),2,4,45,70,[45,50,55,60,65,70],'cm'],[T('Head size (cm)','Circonferenza testa (cm)'),3,7,31,45,[32,35,38,41,44],'cm']].forEach(([name,mi,ri,lo,hi,ticks,u])=>{
+const box=document.createElement('div');box.innerHTML=`<h3 style="margin:18px 0 2px">${name}</h3><p class="sub" style="margin:0 0 6px"></p><svg></svg>`;$('grow').append(box);const xm=Math.min(D.ref.at(-1)[0],Math.max(22,Math.ceil((utc(W[0])-birth)/MS/7)+4)),vals=D.measure.map(m=>m[mi]).filter(v=>v!=null),R=D.ref.filter(r=>r[0]<=xm);lo=Math.floor(Math.min(lo,...vals));const st=mi==1?2:mi==2?5:3;hi=Math.ceil(Math.max(hi,...vals,R.at(-1)[ri+2]));ticks=[...Array(20)].map((_,i)=>ticks[0]+i*st).filter(v=>v<=hi);const s=box.querySelector('svg'),g=frame(s,260,0,xm,lo,hi,[...Array(Math.floor(xm/(xm>32?8:4))+1)].map((_,i)=>i*(xm>32?8:4)).map(v=>[v,v+T(' wk',' sett.')]),ticks),pts=D.measure.filter(m=>m[mi]!=null).map(m=>({a:(utc(m[0])-birth)/MS/7,v:m[mi],d:m[0]}));
+const at=(w,c)=>{let i=D.ref.findIndex(r=>r[0]>=w);i=Math.max(1,i);const a=D.ref[i-1],b=D.ref[i];return a[c]+(b[c]-a[c])*(w-a[0])/(b[0]-a[0])},z=pts.at(-1),[p1,p5,p9]=[0,1,2].map(j=>at(z.a,ri+j));
+box.querySelector('p').textContent=`${T('Last measured','Ultima misura:')} ${fd(z.d)}: ${nf(z.v)} ${u}, `+(z.v>p9?T('above the 90th percentile line.','sopra la linea del 90° percentile.'):z.v>=p5?T('between the middle and the 90th percentile.','tra la mediana e il 90° percentile.'):z.v>=p1?T('between the 10th percentile and the middle.','tra il 10° percentile e la mediana.'):T('below the 10th percentile line.','sotto la linea del 10° percentile.'));
+s.innerHTML=g.g+`<path d="${line(R.map(r=>[r[0],r[ri+2]]),g.X,g.Y)}L${line(R.map(r=>[r[0],r[ri]]).reverse(),g.X,g.Y).slice(1)}Z" fill="#d9f3e8"/><path d="${line(R.map(r=>[r[0],r[ri+1]]),g.X,g.Y)}" fill="none" stroke="#3fb58a" stroke-width="2" stroke-dasharray="6 5"/>`+[[T('10th','10°'),0],[T('50th','50°'),1],[T('90th','90°'),2]].map(([l,j])=>`<text x="${g.w-10}" y="${g.Y(R.at(-1)[ri+j])-4}" text-anchor="end">${l}</text>`).join('')+`<path d="${line(pts.map(p=>[p.a,p.v]),g.X,g.Y)}" fill="none" stroke="#e8548c" stroke-width="3.5"/>`+pts.map(p=>`<circle cx="${g.X(p.a)}" cy="${g.Y(p.v)}" r="7" fill="#fff" stroke="#e8548c" stroke-width="3.5" data-t="${fd(p.d)}: ${nf(p.v)} ${u}"/>`).join('')})}
+const ST=[...document.querySelectorAll('section h2,section>p.sub,label[for=pick],#vSky,#vTab,#more,#play')];ST.forEach(e=>e.dataset.en=e.textContent);
+const IT=['Riempi il biberon',null,'Una giornata nel pancino di Aria','Ogni riga è un giorno, da mezzanotte a mezzanotte. Bolle più grandi indicano biberon più abbondanti (ml). Tocca una bolla per vedere l\'ora.','Vista cielo','Tabella pasti','Mostra tutti i giorni','Rivedi','▶ Riproduci il giorno','Il giardino del latte settimana per settimana','Un fiore per ogni settimana di vita. Più alto è il fiore, più latte in media al giorno.','Latte ogni giorno','Le barre sono i giorni di calendario. La linea viola è la media su 7 giorni. Il 2 settembre inizia nel pomeriggio, quindi è un giorno parziale.','Latte nelle ultime 24 ore','Dopo ogni biberon, il totale delle 24 ore fino a quel momento.','Guarda come cresce','Aria è il percorso rosa. La fascia colorata va dal 10° al 90° percentile e la linea tratteggiata è la mediana (50°). Un percentile la confronta con altri bambini della sua età; non è un voto.'];
+function render(){document.documentElement.lang=it?'it':'en';document.title=document.querySelector('h1').textContent=T("Aria's Milk Garden","Il giardino del latte di Aria");
+$('lang').setAttribute('aria-checked',it);
+ST.forEach((e,i)=>{if(e.id!='bsub')e.textContent=it&&IT[i]?IT[i]:e.dataset.en});
+$('t-milk').textContent=T('🍼 Milk garden','🍼 Giardino del latte');$('t-growth').textContent=T('📏 Measurements','📏 Misure');stop();head();bottle();picks();days();garden();charts();$('tip').style.display='none';
+$('foot').textContent=T(`Feeds through ${fd(L.k)}. Percentile lines come from the reference columns in Aria's spreadsheet.`,`Pasti fino al ${fd(L.k)}. Le linee dei percentili provengono dalle colonne di riferimento nel foglio di Aria.`)}
+function tab(){const g=location.hash=='#growth';for(const[n,on]of[['milk',!g],['growth',g]]){$('p-'+n).hidden=!on;$('t-'+n).setAttribute('aria-selected',on)}stop();$('tip').style.display='none';if(all)charts()}
+for(const n of['milk','growth'])$('t-'+n).onclick=()=>{try{history.replaceState(null,'','#'+n)}catch(e){location.hash=n}tab()};
+addEventListener('hashchange',tab);
+$('lang').onclick=()=>{it=!it;try{localStorage.setItem('aria-lang',it?'it':'en')}catch(e){}if(D)render();else status()};
+const SHEET='1rawGdB6bB1jpvboIwMQ1EzEnVUh5zlOo_4t3IjBiG88';
+/* script-tag request: works from any website for a link-viewable sheet */
+async function query(tab){
+/* first try without Google cookies, so a signed-in account can't get in the way */
+try{const res=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?headers=1&sheet=${encodeURIComponent(tab)}&tqx=out:json&_=${Date.now()}`,{credentials:'omit'}),x=await res.text(),j=JSON.parse(x.slice(x.indexOf('(')+1,x.lastIndexOf(')')));if(res.ok&&j.status!='error')return j.table}catch(e){}
+return jsonp(tab)}
+function jsonp(tab){return new Promise((ok,no)=>{const cb='gv'+Math.random().toString(36).slice(2),s=document.createElement('script'),done=()=>{clearTimeout(t);delete window[cb];s.remove()},t=setTimeout(()=>{done();no(Error('timeout'))},20000);
+window[cb]=r=>{done();r.status=='error'?no(Error('sheet')):ok(r.table)};s.onerror=()=>{done();no(Error('network'))};
+s.src=`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?headers=1&sheet=${encodeURIComponent(tab)}&tqx=out:json;responseHandler:${cb}&_=${Date.now()}`;document.head.append(s)})}
+const col=(t,name)=>{const i=t.cols.findIndex(c=>(c.label||'').trim()==name);if(i<0)throw Error('column '+name);return i};
+const num=c=>{if(!c||c.v==null)return null;const n=typeof c.v=='number'?c.v:parseFloat(c.v);return Number.isFinite(n)?n:null};
+const day=c=>{if(!c||c.v==null)return null;let m=String(c.v).match(/^Date\((\d+),(\d+),(\d+)/);if(m)return `${m[1]}-${String(+m[2]+1).padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+m=String(c.f||c.v).match(/^(\d+)\/(\d+)(?:\/(\d{4}))?$/);if(!m)return null;const y=m[3]||(+m[1]>=9?2026:2027);return `${y}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`};
+const mins=c=>{if(!c||c.v==null)return null;if(Array.isArray(c.v))return c.v[0]*60+c.v[1];let m=String(c.v).match(/^Date\(\d+,\d+,\d+,(\d+),(\d+)/);if(m)return +m[1]*60+ +m[2];
+m=String(c.f||c.v).match(/(\d+):(\d+)(?::\d+)?\s*([AP]M)?/i);if(!m)return null;let h=+m[1];if(m[3])h=h%12+(/p/i.test(m[3])?12:0);return h*60+ +m[2]};
+async function load(){const[d,w]=await Promise.all([query('data'),query('weight')]);
+const days={},di=col(d,'Date'),ti=col(d,'Time'),ai=col(d,'Amount (ml)');
+for(const{c}of d.rows){const k=day(c[di]),m=mins(c[ti]),ml=num(c[ai]);if(k&&m!=null&&ml!=null)(days[k]=days[k]||[]).push([m,ml])}
+Object.values(days).forEach(a=>a.sort((x,y)=>x[0]-y[0]));
+const idx=n=>col(w,n),mc=['Date','Weight (kg)','Length (cm)','Head circumference (cm)'].map(idx),rc=['Week','W_10th_kg','W_50th_kg','W_90th_kg','L_10th_cm','L_50th_cm','L_90th_cm','HC_10th_cm','HC_50th_cm','HC_90th_cm'].map(idx);
+const measure=w.rows.map(({c})=>[day(c[mc[0]]),...mc.slice(1).map(i=>num(c[i]))]).filter(m=>m[0]&&m.slice(1).some(v=>v!=null)).sort((a,b)=>a[0]<b[0]?-1:1);
+const ref=w.rows.map(({c})=>rc.map(i=>num(c[i]))).filter(r=>r.every(v=>v!=null));
+if(!Object.keys(days).length||ref.length<2||[1,2,3].some(i=>!measure.some(m=>m[i]!=null)))throw Error('empty');
+return{days,measure,ref,at:Date.now()}}
+let state='',rw=innerWidth,started=false;
+function status(){$('refresh').textContent=T('🔄 Update from sheet','🔄 Aggiorna dal foglio');const when=D?new Date(D.at).toLocaleString(loc(),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+$('status').textContent=state=='load'?T('Loading…','Caricamento…'):state=='fail'?T("Couldn't reach the sheet. ","Impossibile leggere il foglio. ")+(self!==top||location.protocol=='blob:'?T('This preview may be blocking Google. Open the page in your web browser. ','Questa anteprima potrebbe bloccare Google. Apri la pagina nel browser. '):'')+(D?T(`Showing data from ${when}.`,`Dati del ${when}.`):T('Please try again.','Riprova.')):D?T(`Updated ${when}`,`Aggiornato il ${when}`):''}
+function show(){document.querySelector('main').hidden=false;compute();render();tab();started=true;status()}
+async function refresh(){state='load';$('refresh').disabled=true;status();
+try{D=await load();state='';show();try{localStorage.setItem('aria-data',JSON.stringify(D))}catch(e){}}catch(e){console.error(e);state='fail';status()}
+$('refresh').disabled=false}
+$('refresh').onclick=refresh;
+$('lang').addEventListener('click',status);
+document.querySelector('main').hidden=true;
+try{D=JSON.parse(localStorage.getItem('aria-data'));if(D)show()}catch(e){D=null}
+addEventListener('resize',()=>{if(started&&innerWidth!=rw){rw=innerWidth;charts()}});
+refresh();
+</script>
+</body></html>
